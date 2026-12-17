@@ -1,0 +1,354 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
+  directUrl = env("DIRECT_URL")
+}
+
+enum CourseStatus {
+  draft
+  published
+  archived
+}
+
+enum InstructorRequestStatus {
+  pending
+  approved
+  rejected
+}
+
+enum OrderStatus {
+  pending
+  paid
+}
+
+enum Language {
+  pl
+  en
+  de
+}
+
+enum CourseLevel {
+  beginner
+  intermediate
+  advanced
+}
+
+enum RoleType {
+  STUDENT
+  INSTRUCTOR
+  ADMIN
+}
+
+// Models
+model User {
+  userId               Int       @id @default(autoincrement()) @map("user_id")
+  email                String    @unique @db.VarChar(120)
+  passwordHash         String    @map("password_hash") @db.VarChar(255)
+  firstName            String?   @map("first_name") @db.VarChar(60)
+  lastName             String?   @map("last_name") @db.VarChar(60)
+  avatarUrl            String?   @map("avatar_url")
+  bio                  String?
+  isBanned             Boolean   @default(false) @map("is_banned")
+  role                 RoleType  @default(STUDENT)
+  instructorVerifiedAt DateTime? @map("instructor_verified_at")
+  createdAt            DateTime  @default(now()) @map("created_at")
+
+  // Relations
+  oldRoles            UserRole[]          @relation("UserRoles") // Stare tabele - można usunąć później
+  coursesAsInstructor Course[]            @relation("InstructorCourses")
+  enrollments         Enrollment[]
+  reviews             Review[]
+  lessonProgress      LessonProgress[]
+  orders              Order[]
+  instructorRequests  InstructorRequest[]
+  userPreferences     UserPreference[]
+  payouts             Payout[]
+  wishlist            Wishlist[]
+  cart                Cart[]
+  commissionHistory   CommissionHistory[]
+
+  @@index([email])
+  @@index([role])
+  @@map("users")
+}
+
+model Role {
+  roleId    Int        @id @default(autoincrement()) @map("role_id")
+  name      String     @unique @db.VarChar(30)
+  userRoles UserRole[]
+
+  @@map("roles")
+}
+
+model UserRole {
+  userId    Int      @map("user_id")
+  roleId    Int      @map("role_id")
+  grantedAt DateTime @default(now()) @map("granted_at")
+
+  user User @relation("UserRoles", fields: [userId], references: [userId], onDelete: Cascade)
+  role Role @relation(fields: [roleId], references: [roleId], onDelete: Cascade)
+
+  @@id([userId, roleId])
+  @@map("user_roles")
+}
+
+model CourseCategory {
+  categoryId    Int                 @id @default(autoincrement()) @map("category_id")
+  name          String              @unique @db.VarChar(120)
+  subcategories CourseSubcategory[]
+
+  @@map("course_categories")
+}
+
+model CourseSubcategory {
+  subcatId   Int      @id @default(autoincrement()) @map("subcat_id")
+  categoryId Int      @map("category_id")
+  name       String   @db.VarChar(120)
+  courses    Course[]
+
+  category CourseCategory @relation(fields: [categoryId], references: [categoryId], onDelete: Cascade)
+
+  @@unique([categoryId, name])
+  @@map("course_subcategories")
+}
+
+model Course {
+  courseId         Int          @id @default(autoincrement()) @map("course_id")
+  instructorId     Int          @map("instructor_id")
+  title            String       @db.VarChar(255)
+  description      String?
+  price            Decimal      @default(0.00) @db.Decimal(10, 2)
+  subcatId         Int          @map("subcat_id")
+  status           CourseStatus @default(draft)
+  thumbnailUrl     String?      @map("thumbnail_url")
+  previewVideoUrl  String?      @map("preview_video_url")
+  language         Language?
+  level            CourseLevel?
+  totalDuration    Int?         @map("total_duration") // w sekundach
+  ratingAverage    Decimal?     @map("rating_average") @db.Decimal(3, 2)
+  ratingCount      Int          @default(0) @map("rating_count")
+  studentCount     Int          @default(0) @map("student_count")
+  requirements     String? // JSON lub String[]
+  whatYouWillLearn String?      @map("what_you_will_learn") // JSON lub String[]
+  createdAt        DateTime     @default(now()) @map("created_at")
+  lastUpdatedAt    DateTime?    @updatedAt @map("last_updated_at")
+
+  instructor  User              @relation("InstructorCourses", fields: [instructorId], references: [userId])
+  subcategory CourseSubcategory @relation(fields: [subcatId], references: [subcatId], onDelete: Restrict)
+  sections    Section[]
+  enrollments Enrollment[]
+  reviews     Review[]
+  coupons     Coupon[]
+  orderItems  OrderItem[]
+  wishlist    Wishlist[]
+  cart        Cart[]
+
+  @@index([subcatId], map: "idx_courses_subcat")
+  @@map("courses")
+}
+
+model Section {
+  sectionId Int      @id @default(autoincrement()) @map("section_id")
+  courseId  Int      @map("course_id")
+  title     String   @db.VarChar(255)
+  sortOrder Int      @map("sort_order")
+  lessons   Lesson[]
+
+  course Course @relation(fields: [courseId], references: [courseId], onDelete: Cascade)
+
+  @@map("sections")
+}
+
+model Lesson {
+  lessonId   Int              @id @default(autoincrement()) @map("lesson_id")
+  sectionId  Int              @map("section_id")
+  title      String           @db.VarChar(255)
+  videoPath  String?          @map("video_path")
+  pdfPath    String?          @map("pdf_path")
+  isFreeDemo Boolean          @default(false) @map("is_free_demo")
+  sortOrder  Int              @map("sort_order")
+  duration   Int? // czas trwania w sekundach
+  transcript String? // transkrypcja wideo
+  progress   LessonProgress[]
+
+  section Section @relation(fields: [sectionId], references: [sectionId], onDelete: Cascade)
+
+  @@index([isFreeDemo], map: "idx_lessons_demo")
+  @@map("lessons")
+}
+
+model LessonProgress {
+  userId    Int      @map("user_id")
+  lessonId  Int      @map("lesson_id")
+  watchedAt DateTime @default(now()) @map("watched_at")
+
+  user   User   @relation(fields: [userId], references: [userId], onDelete: Cascade)
+  lesson Lesson @relation(fields: [lessonId], references: [lessonId], onDelete: Cascade)
+
+  @@id([userId, lessonId])
+  @@index([userId], map: "idx_progress_user")
+  @@map("lesson_progress")
+}
+
+model Enrollment {
+  userId          Int       @map("user_id")
+  courseId        Int       @map("course_id")
+  enrolledAt      DateTime  @default(now()) @map("enrolled_at")
+  completedAt     DateTime? @map("completed_at")
+  progressPercent Decimal   @default(0.00) @map("progress_percent") @db.Decimal(5, 2)
+
+  user   User   @relation(fields: [userId], references: [userId], onDelete: Cascade)
+  course Course @relation(fields: [courseId], references: [courseId], onDelete: Cascade)
+
+  @@id([userId, courseId])
+  @@map("enrollments")
+}
+
+model Review {
+  reviewId  Int       @id @default(autoincrement()) @map("review_id")
+  userId    Int       @map("user_id")
+  courseId  Int       @map("course_id")
+  rating    Int // tinyint unsigned (1-5)
+  comment   String?
+  createdAt DateTime  @default(now()) @map("created_at")
+  updatedAt DateTime? @updatedAt @map("updated_at")
+  isFlagged Boolean   @default(false) @map("is_flagged")
+
+  user   User   @relation(fields: [userId], references: [userId], onDelete: Cascade)
+  course Course @relation(fields: [courseId], references: [courseId], onDelete: Cascade)
+
+  @@unique([userId, courseId])
+  @@index([courseId], map: "idx_reviews_course")
+  @@map("reviews")
+}
+
+model Coupon {
+  couponId        Int       @id @default(autoincrement()) @map("coupon_id")
+  courseId        Int       @map("course_id")
+  code            String    @unique @db.VarChar(40)
+  discountPercent Decimal   @map("discount_percent") @db.Decimal(5, 2)
+  expiresAt       DateTime? @map("expires_at")
+  orders          Order[]
+
+  course Course @relation(fields: [courseId], references: [courseId], onDelete: Cascade)
+
+  @@map("coupons")
+}
+
+model Order {
+  orderId           Int         @id @default(autoincrement()) @map("order_id")
+  userId            Int         @map("user_id")
+  status            OrderStatus @default(pending)
+  totalAmount       Decimal     @map("total_amount") @db.Decimal(10, 2)
+  couponId          Int?        @map("coupon_id")
+  commissionPercent Decimal     @map("commission_percent") @db.Decimal(5, 2)
+  createdAt         DateTime    @default(now()) @map("created_at")
+  orderItems        OrderItem[]
+
+  user   User    @relation(fields: [userId], references: [userId])
+  coupon Coupon? @relation(fields: [couponId], references: [couponId])
+
+  @@map("orders")
+}
+
+model OrderItem {
+  orderId         Int     @map("order_id")
+  courseId        Int     @map("course_id")
+  priceAtPurchase Decimal @map("price_at_purchase") @db.Decimal(10, 2)
+
+  order  Order  @relation(fields: [orderId], references: [orderId], onDelete: Cascade)
+  course Course @relation(fields: [courseId], references: [courseId])
+
+  @@id([orderId, courseId])
+  @@map("order_items")
+}
+
+model Payout {
+  payoutId     Int      @id @default(autoincrement()) @map("payout_id")
+  instructorId Int      @map("instructor_id")
+  amount       Decimal  @db.Decimal(10, 2)
+  payoutDate   DateTime @default(now()) @map("payout_date")
+
+  instructor User @relation(fields: [instructorId], references: [userId])
+
+  @@map("payouts")
+}
+
+model InstructorRequest {
+  requestId      Int                     @id @default(autoincrement()) @map("request_id")
+  userId         Int                     @map("user_id")
+  motivationText String?                 @map("motivation_text")
+  phoneNumber    String?                 @map("phone_number") @db.VarChar(20)
+  fileUrls       String?                 @map("file_urls") // JSON array of file paths
+  status         InstructorRequestStatus @default(pending)
+  decidedAt      DateTime?               @map("decided_at")
+
+  user User @relation(fields: [userId], references: [userId], onDelete: Cascade)
+
+  @@map("instructor_requests")
+}
+
+model Setting {
+  key       String   @id @db.VarChar(100)
+  value     String
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  @@map("settings")
+}
+
+model CommissionHistory {
+  historyId    Int      @id @default(autoincrement()) @map("history_id")
+  commissionPercent Decimal @map("commission_percent") @db.Decimal(5, 2)
+  effectiveFrom DateTime @map("effective_from")
+  effectiveTo   DateTime? @map("effective_to")
+  createdAt     DateTime @default(now()) @map("created_at")
+  createdBy     Int?     @map("created_by")
+
+  createdByUser User? @relation(fields: [createdBy], references: [userId])
+
+  @@index([effectiveFrom])
+  @@map("commission_history")
+}
+
+model UserPreference {
+  prefId    Int      @id @default(autoincrement()) @map("pref_id")
+  userId    Int      @map("user_id")
+  prefKey   String   @map("pref_key") @db.VarChar(100)
+  prefValue String?  @map("pref_value") @db.VarChar(255)
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  user User @relation(fields: [userId], references: [userId], onDelete: Cascade)
+
+  @@unique([userId, prefKey])
+  @@map("user_preferences")
+}
+
+model Wishlist {
+  userId    Int      @map("user_id")
+  courseId  Int      @map("course_id")
+  addedAt   DateTime @default(now()) @map("added_at")
+
+  user   User   @relation(fields: [userId], references: [userId], onDelete: Cascade)
+  course Course @relation(fields: [courseId], references: [courseId], onDelete: Cascade)
+
+  @@id([userId, courseId])
+  @@index([userId])
+  @@map("wishlist")
+}
+
+model Cart {
+  userId    Int      @map("user_id")
+  courseId  Int      @map("course_id")
+  addedAt   DateTime @default(now()) @map("added_at")
+
+  user   User   @relation(fields: [userId], references: [userId], onDelete: Cascade)
+  course Course @relation(fields: [courseId], references: [courseId], onDelete: Cascade)
+
+  @@id([userId, courseId])
+  @@index([userId])
+  @@map("cart")
+}
