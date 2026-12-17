@@ -1,0 +1,201 @@
+@baseUrl = http://localhost:4000
+@authToken = {{token}}
+
+### ============================================
+### SPRAWDZANIE DOSTĘPNOŚCI EMAILA
+### ============================================
+
+### Sprawdź czy email jest dostępny (dostępny)
+GET {{baseUrl}}/auth/check-email?email=nowy@example.com
+
+### Sprawdź czy email jest dostępny (zajęty)
+GET {{baseUrl}}/auth/check-email?email=test@example.com
+
+### Sprawdź nieprawidłowy format emaila
+GET {{baseUrl}}/auth/check-email?email=nieprawidlowy-email
+
+### Sprawdź silne hasło
+POST {{baseUrl}}/auth/check-password
+Content-Type: application/json
+
+{
+  "password": "Haslo123!"
+}
+
+### Sprawdź słabe hasło (brak cyfry i znaku specjalnego)
+POST {{baseUrl}}/auth/check-password
+Content-Type: application/json
+
+{
+  "password": "Haslo"
+}
+
+### Sprawdź bardzo słabe hasło (tylko małe litery)
+POST {{baseUrl}}/auth/check-password
+Content-Type: application/json
+
+{
+  "password": "haslo"
+}
+
+### ============================================
+### REJESTRACJA
+### ============================================
+
+### Rejestracja - sukces (wszystkie wymagania spełnione)
+POST {{baseUrl}}/auth/register
+Content-Type: application/json
+
+{
+  "email": "jan.kowalski@example.com",
+  "password": "Haslo123!",
+  "firstName": "Jan",
+  "lastName": "Kowalski"
+}
+
+### Rejestracja - błąd: brak imienia
+POST {{baseUrl}}/auth/register
+Content-Type: application/json
+
+{
+  "email": "test@example.com",
+  "password": "Haslo123!",
+  "lastName": "Kowalski"
+}
+
+### Rejestracja - błąd: brak nazwiska
+POST {{baseUrl}}/auth/register
+Content-Type: application/json
+
+{
+  "email": "test@example.com",
+  "password": "Haslo123!",
+  "firstName": "Jan"
+}
+
+### Rejestracja - błąd: słabe hasło (brak wymagań)
+POST {{baseUrl}}/auth/register
+Content-Type: application/json
+
+{
+  "email": "test@example.com",
+  "password": "haslo",
+  "firstName": "Jan",
+  "lastName": "Kowalski"
+}
+
+### Rejestracja - błąd: nieprawidłowy format emaila
+POST {{baseUrl}}/auth/register
+Content-Type: application/json
+
+{
+  "email": "nieprawidlowy-email",
+  "password": "Haslo123!",
+  "firstName": "Jan",
+  "lastName": "Kowalski"
+}
+
+### Rejestracja - błąd: email już zajęty
+POST {{baseUrl}}/auth/register
+Content-Type: application/json
+
+{
+  "email": "jan.kowalski@example.com",
+  "password": "Haslo123!",
+  "firstName": "Jan",
+  "lastName": "Kowalski"
+}
+
+### ============================================
+### LOGOWANIE
+### ============================================
+
+### Logowanie - sukces
+POST {{baseUrl}}/auth/login
+Content-Type: application/json
+
+{
+  "email": "jan.kowalski@example.com",
+  "password": "Haslo123!"
+}
+
+### Logowanie - błąd: nieprawidłowe hasło
+POST {{baseUrl}}/auth/login
+Content-Type: application/json
+
+{
+  "email": "jan.kowalski@example.com",
+  "password": "zlehaslo"
+}
+
+### Logowanie - błąd: użytkownik nie istnieje
+POST {{baseUrl}}/auth/login
+Content-Type: application/json
+
+{
+  "email": "nieistniejacy@example.com",
+  "password": "Haslo123!"
+}
+
+### Logowanie - błąd: brak emaila
+POST {{baseUrl}}/auth/login
+Content-Type: application/json
+
+{
+  "password": "Haslo123!"
+}
+
+### Logowanie - błąd: brak hasła
+POST {{baseUrl}}/auth/login
+Content-Type: application/json
+
+{
+  "email": "jan.kowalski@example.com"
+}
+
+### ============================================
+### ZMIANA HASŁA (wymaga autoryzacji)
+### ============================================
+
+### Zmiana hasła - sukces
+# Najpierw zaloguj się i skopiuj token z odpowiedzi do zmiennej @authToken powyżej
+POST {{baseUrl}}/auth/change-password
+Content-Type: application/json
+Authorization: Bearer {{authToken}}
+
+{
+  "currentPassword": "NoweHaslo456@",
+  "newPassword": "Haslo123!"
+}
+
+### Zmiana hasła - błąd: nieprawidłowe obecne hasło
+POST {{baseUrl}}/auth/change-password
+Content-Type: application/json
+Authorization: Bearer {{authToken}}
+
+{
+  "currentPassword": "zlehaslo",
+  "newPassword": "NoweHaslo456@"
+}
+
+### Zmiana hasła - błąd: nowe hasło nie spełnia wymagań
+POST {{baseUrl}}/auth/change-password
+Content-Type: application/json
+Authorization: Bearer {{authToken}}
+
+{
+  "currentPassword": "Haslo123!",
+  "newPassword": "slabe"
+}
+
+### Zmiana hasła - błąd: brak autoryzacji
+POST {{baseUrl}}/auth/change-password
+Content-Type: application/json
+
+{
+  "currentPassword": "Haslo123!",
+  "newPassword": "NoweHaslo456@"
+}
+
+
+

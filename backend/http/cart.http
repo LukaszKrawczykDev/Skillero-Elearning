@@ -1,0 +1,46 @@
+### Cart Routes - Testy endpointów
+
+@baseUrl = http://localhost:4000
+@authToken = {{token}}
+
+### ============================================
+### KOSZYK
+### ============================================
+
+### GET /cart - Zawartość koszyka
+GET {{baseUrl}}/cart
+Authorization: Bearer {{authToken}}
+
+### POST /cart/:courseId - Dodaj kurs do koszyka
+POST {{baseUrl}}/cart/1
+Authorization: Bearer {{authToken}}
+
+### POST /cart/:courseId - Dodaj kolejny kurs do koszyka
+POST {{baseUrl}}/cart/2
+Authorization: Bearer {{authToken}}
+
+### POST /cart/apply-coupon - Zastosuj kod rabatowy
+POST {{baseUrl}}/cart/apply-coupon
+Authorization: Bearer {{authToken}}
+Content-Type: application/json
+
+{
+  "code": "REACT2024"
+}
+
+### GET /cart - Zawartość koszyka z kodem rabatowym
+GET {{baseUrl}}/cart
+Authorization: Bearer {{authToken}}
+
+### DELETE /cart/coupon - Usuń kod rabatowy
+DELETE {{baseUrl}}/cart/coupon
+Authorization: Bearer {{authToken}}
+
+### DELETE /cart/:courseId - Usuń kurs z koszyka
+DELETE {{baseUrl}}/cart/1
+Authorization: Bearer {{authToken}}
+
+### DELETE /cart - Wyczyść koszyk
+DELETE {{baseUrl}}/cart
+Authorization: Bearer {{authToken}}
+

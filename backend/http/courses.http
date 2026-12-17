@@ -1,0 +1,100 @@
+@baseUrl = http://localhost:4000
+@authToken = {{token}}
+
+### ============================================
+### KURSY PUBLICZNE (bez logowania)
+### ============================================
+
+### GET /courses - Lista opublikowanych kursów (bez filtrów)
+GET {{baseUrl}}/courses
+
+### GET /courses - Z filtrowaniem po kategorii
+GET {{baseUrl}}/courses?category=21
+
+### GET /courses - Z filtrowaniem po podkategorii
+GET {{baseUrl}}/courses?subcategory=71
+
+### GET /courses - Z filtrowaniem po cenie
+GET {{baseUrl}}/courses?minPrice=0&maxPrice=200
+
+### GET /courses - Z filtrowaniem po poziomie
+GET {{baseUrl}}/courses?level=beginner
+
+### GET /courses - Z filtrowaniem po języku
+GET {{baseUrl}}/courses?language=pl
+
+### GET /courses - Z wyszukiwaniem
+GET {{baseUrl}}/courses?search=react
+
+### GET /courses - Sortowanie po popularności
+GET {{baseUrl}}/courses?sort=popularity
+
+### GET /courses - Sortowanie po cenie
+GET {{baseUrl}}/courses?sort=price
+
+### GET /courses - Sortowanie po ocenie
+GET {{baseUrl}}/courses?sort=rating
+
+### GET /courses - Sortowanie po najnowszych
+GET {{baseUrl}}/courses?sort=newest
+
+### GET /courses - Z paginacją
+GET {{baseUrl}}/courses?page=1&limit=10
+
+### GET /courses - Kombinacja filtrów
+GET {{baseUrl}}/courses?category=1&level=beginner&language=pl&sort=popularity&page=1&limit=12
+
+### GET /courses/filters - Dostępne filtry
+GET {{baseUrl}}/courses/filters
+
+### GET /courses/:courseId - Szczegóły kursu (bez logowania)
+GET {{baseUrl}}/courses/49
+
+### GET /courses/:courseId - Szczegóły kursu (zalogowany, ale nie zapisany)
+GET {{baseUrl}}/courses/49
+Authorization: Bearer {{authToken}}
+
+### GET /courses/:courseId/sections - Sekcje i lekcje (bez logowania)
+GET {{baseUrl}}/courses/49/sections
+
+### GET /courses/:courseId/sections - Sekcje i lekcje (zalogowany, nie zapisany)
+GET {{baseUrl}}/courses/1/sections
+Authorization: Bearer {{authToken}}
+
+### GET /courses/:courseId/lessons/:lessonId - Lekcja darmowa (bez logowania)
+GET {{baseUrl}}/courses/1/lessons/1
+
+### GET /courses/:courseId/lessons/:lessonId - Lekcja płatna (bez logowania) - powinien zwrócić 403
+GET {{baseUrl}}/courses/1/lessons/2
+
+### GET /courses/:courseId/lessons/:lessonId - Lekcja płatna (zalogowany, nie zapisany) - powinien zwrócić 403
+GET {{baseUrl}}/courses/1/lessons/2
+Authorization: Bearer {{authToken}}
+
+### GET /courses/:courseId/reviews - Recenzje kursu
+GET {{baseUrl}}/courses/1/reviews
+
+### GET /courses/:courseId/reviews - Z filtrowaniem po ocenie
+GET {{baseUrl}}/courses/1/reviews?rating=5
+
+### GET /courses/:courseId/reviews - Z sortowaniem
+GET {{baseUrl}}/courses/1/reviews?sort=newest
+
+### GET /courses/:courseId/reviews - Z paginacją
+GET {{baseUrl}}/courses/1/reviews?page=1&limit=10
+
+### GET /courses/:courseId/instructor - Informacje o instruktorze
+GET {{baseUrl}}/courses/49/instructor
+
+### ============================================
+### INSTRUKCJA UŻYCIA
+### ============================================
+### 
+### 1. Wszystkie endpointy działają bez logowania
+### 2. Jeśli jesteś zalogowany, dodaj token do zmiennej @authToken
+### 3. Endpointy automatycznie sprawdzają czy użytkownik jest zapisany na kurs
+### 4. Lekcje darmowe (isFreeDemo=true) są dostępne dla wszystkich
+### 5. Lekcje płatne wymagają zapisu na kurs
+###
+### ============================================
+

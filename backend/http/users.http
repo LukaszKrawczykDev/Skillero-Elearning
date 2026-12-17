@@ -1,0 +1,226 @@
+@baseUrl = http://localhost:4000
+@authToken = {{token}}
+### ============================================
+### PROFIL UŻYTKOWNIKA
+### ============================================
+
+### GET /users/me - Pobierz własny profil
+GET {{baseUrl}}/users/me
+Authorization: Bearer {{authToken}}
+
+### PUT /users/me - Pełna aktualizacja profilu
+PUT {{baseUrl}}/users/me
+Authorization: Bearer {{authToken}}
+Content-Type: application/json
+
+{
+  "firstName": "Jan",
+  "lastName": "Kowalski",
+  "bio": "Programista z pasją do React i Node.js",
+  "avatarUrl": "https://example.com/avatar.jpg"
+}
+
+### PUT /users/me - Aktualizacja tylko imienia
+PUT {{baseUrl}}/users/me
+Authorization: Bearer {{authToken}}
+Content-Type: application/json
+
+{
+  "firstName": "Jan"
+}
+
+### PUT /users/me - Błąd: brak pól do aktualizacji
+PUT {{baseUrl}}/users/me
+Authorization: Bearer {{authToken}}
+Content-Type: application/json
+
+{
+}
+
+### ============================================
+### IMIĘ I NAZWISKO
+### ============================================
+
+### PATCH /users/me/name - Aktualizacja imienia i nazwiska
+PATCH {{baseUrl}}/users/me/name
+Authorization: Bearer {{authToken}}
+Content-Type: application/json
+
+{
+  "firstName": "Jan",
+  "lastName": "Kowalski"
+}
+
+### PATCH /users/me/name - Aktualizacja tylko imienia
+PATCH {{baseUrl}}/users/me/name
+Authorization: Bearer {{authToken}}
+Content-Type: application/json
+
+{
+  "firstName": "Jan"
+}
+
+### PATCH /users/me/name - Aktualizacja tylko nazwiska
+PATCH {{baseUrl}}/users/me/name
+Authorization: Bearer {{authToken}}
+Content-Type: application/json
+
+{
+  "lastName": "Kowalski"
+}
+
+### PATCH /users/me/name - Błąd: brak pól
+PATCH {{baseUrl}}/users/me/name
+Authorization: Bearer {{authToken}}
+Content-Type: application/json
+
+{
+}
+
+### ============================================
+### BIO
+### ============================================
+
+### PATCH /users/me/bio - Aktualizacja bio
+PATCH {{baseUrl}}/users/me/bio
+Authorization: Bearer {{authToken}}
+Content-Type: application/json
+
+{
+  "bio": "Doświadczony programista z 10-letnim doświadczeniem w JavaScript i React. Prowadzę kursy od 5 lat."
+}
+
+### PATCH /users/me/bio - Usunięcie bio (ustawienie na null)
+PATCH {{baseUrl}}/users/me/bio
+Authorization: Bearer {{authToken}}
+Content-Type: application/json
+
+{
+  "bio": null
+}
+
+### PATCH /users/me/bio - Błąd: brak pola bio
+PATCH {{baseUrl}}/users/me/bio
+Authorization: Bearer {{authToken}}
+Content-Type: application/json
+
+{
+}
+
+### ============================================
+### AVATAR
+### ============================================
+
+### PATCH /users/me/avatar - Aktualizacja avatara
+PATCH {{baseUrl}}/users/me/avatar
+Authorization: Bearer {{authToken}}
+Content-Type: application/json
+
+{
+  "avatarUrl": "https://example.com/new-avatar.jpg"
+}
+
+### DELETE /users/me/avatar - Usunięcie avatara
+DELETE {{baseUrl}}/users/me/avatar
+Authorization: Bearer {{authToken}}
+
+### PATCH /users/me/avatar - Błąd: brak pola avatarUrl
+PATCH {{baseUrl}}/users/me/avatar
+Authorization: Bearer {{authToken}}
+Content-Type: application/json
+
+{
+}
+
+### ============================================
+### PREFERENCJE
+### ============================================
+
+### GET /users/me/preferences - Pobierz preferencje
+GET {{baseUrl}}/users/me/preferences
+Authorization: Bearer {{authToken}}
+
+### PUT /users/me/preferences - Pełna aktualizacja preferencji (zastępuje wszystkie)
+PUT {{baseUrl}}/users/me/preferences
+Authorization: Bearer {{authToken}}
+Content-Type: application/json
+
+{
+  "theme": "dark",
+  "language": "pl"
+}
+
+### PUT /users/me/preferences - Usunięcie wszystkich preferencji (pusty obiekt)
+PUT {{baseUrl}}/users/me/preferences
+Authorization: Bearer {{authToken}}
+Content-Type: application/json
+
+{
+}
+
+### PUT /users/me/preferences - Błąd: nieprawidłowy format
+PUT {{baseUrl}}/users/me/preferences
+Authorization: Bearer {{authToken}}
+Content-Type: application/json
+
+"nieprawidlowy-format"
+
+### ============================================
+### TEMAT
+### ============================================
+
+### PATCH /users/me/theme - Ustawienie tematu na dark
+PATCH {{baseUrl}}/users/me/theme
+Authorization: Bearer {{authToken}}
+Content-Type: application/json
+
+{
+  "theme": "dark"
+}
+
+### PATCH /users/me/theme - Ustawienie tematu na light
+PATCH {{baseUrl}}/users/me/theme
+Authorization: Bearer {{authToken}}
+Content-Type: application/json
+
+{
+  "theme": "light"
+}
+
+### PATCH /users/me/theme - Ustawienie tematu na auto
+PATCH {{baseUrl}}/users/me/theme
+Authorization: Bearer {{authToken}}
+Content-Type: application/json
+
+{
+  "theme": "auto"
+}
+
+### PATCH /users/me/theme - Błąd: nieprawidłowy temat
+PATCH {{baseUrl}}/users/me/theme
+Authorization: Bearer {{authToken}}
+Content-Type: application/json
+
+{
+  "theme": "nieprawidlowy"
+}
+
+### PATCH /users/me/theme - Błąd: brak pola theme
+PATCH {{baseUrl}}/users/me/theme
+Authorization: Bearer {{authToken}}
+Content-Type: application/json
+
+{
+}
+
+### ============================================
+### INSTRUKCJA UŻYCIA
+### ============================================
+### 
+### 1. Najpierw zaloguj się przez POST /auth/login
+### 2. Skopiuj token z odpowiedzi
+### 3. Wklej token do zmiennej @authToken na górze pliku
+### 4. Wykonuj requesty do endpointów zarządzania kontem
+###
+### ============================================
+

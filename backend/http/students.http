@@ -1,0 +1,81 @@
+### Student Routes - Testy endpointów
+
+@baseUrl = http://localhost:4000
+@authToken = {{token}}
+
+### ============================================
+### MOJE KURSY
+### ============================================
+
+### GET /students/me/courses - Lista zapisanych kursów
+GET {{baseUrl}}/students/me/courses
+Authorization: Bearer {{authToken}}
+
+### GET /students/me/courses - Z paginacją
+GET {{baseUrl}}/students/me/courses?page=1&limit=5
+Authorization: Bearer {{authToken}}
+
+### GET /students/me/courses - Tylko ukończone
+GET {{baseUrl}}/students/me/courses?status=completed
+Authorization: Bearer {{authToken}}
+
+### GET /students/me/courses - Tylko aktywne
+GET {{baseUrl}}/students/me/courses?status=active
+Authorization: Bearer {{authToken}}
+
+### GET /students/me/courses/completed - Ukończone kursy
+GET {{baseUrl}}/students/me/courses/completed
+Authorization: Bearer {{authToken}}
+
+### GET /students/me/courses/active - Aktywne kursy
+GET {{baseUrl}}/students/me/courses/active
+Authorization: Bearer {{authToken}}
+
+### GET /students/me/courses/:courseId - Szczegóły zapisanego kursu
+GET {{baseUrl}}/students/me/courses/1
+Authorization: Bearer {{authToken}}
+
+### GET /students/me/courses/:courseId/progress - Postęp w kursie
+GET {{baseUrl}}/students/me/courses/1/progress
+Authorization: Bearer {{authToken}}
+
+### ============================================
+### POSTĘP W NAUCE
+### ============================================
+
+### GET /students/me/progress - Ogólny postęp (wszystkie kursy)
+GET {{baseUrl}}/students/me/progress
+Authorization: Bearer {{authToken}}
+
+### GET /students/me/progress/stats - Statystyki
+GET {{baseUrl}}/students/me/progress/stats
+Authorization: Bearer {{authToken}}
+
+### GET /students/me/progress/:courseId - Postęp w konkretnym kursie
+GET {{baseUrl}}/students/me/progress/1
+Authorization: Bearer {{authToken}}
+
+### ============================================
+### LEKCJE
+### ============================================
+
+### GET /students/me/courses/:courseId/lessons - Wszystkie lekcje kursu
+GET {{baseUrl}}/students/me/courses/1/lessons
+Authorization: Bearer {{authToken}}
+
+### GET /students/me/lessons/:lessonId - Szczegóły lekcji
+GET {{baseUrl}}/students/me/lessons/1
+Authorization: Bearer {{authToken}}
+
+### GET /students/me/lessons/:lessonId/progress - Postęp w lekcji
+GET {{baseUrl}}/students/me/lessons/1/progress
+Authorization: Bearer {{authToken}}
+
+### POST /students/me/lessons/:lessonId/complete - Oznacz lekcję jako obejrzaną
+POST {{baseUrl}}/students/me/lessons/1/complete
+Authorization: Bearer {{authToken}}
+
+### DELETE /students/me/lessons/:lessonId/complete - Cofnij oznaczenie lekcji
+DELETE {{baseUrl}}/students/me/lessons/1/complete
+Authorization: Bearer {{authToken}}
+

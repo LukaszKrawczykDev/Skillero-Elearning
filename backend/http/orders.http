@@ -1,0 +1,44 @@
+### Order Routes - Testy endpointów
+
+@baseUrl = http://localhost:4000
+@authToken = {{token}}
+
+### ============================================
+### ZAMÓWIENIA
+### ============================================
+
+### POST /orders - Utwórz zamówienie (bez kodu rabatowego)
+POST {{baseUrl}}/orders
+Authorization: Bearer {{authToken}}
+Content-Type: application/json
+
+{
+  "courseIds": [1, 2]
+}
+
+### POST /orders - Utwórz zamówienie z kodem rabatowym
+POST {{baseUrl}}/orders
+Authorization: Bearer {{authToken}}
+Content-Type: application/json
+
+{
+  "courseIds": [1],
+  "couponCode": "REACT2024"
+}
+
+### GET /orders - Historia zamówień
+GET {{baseUrl}}/orders
+Authorization: Bearer {{authToken}}
+
+### GET /orders - Z paginacją
+GET {{baseUrl}}/orders?page=1&limit=5
+Authorization: Bearer {{authToken}}
+
+### GET /orders/:orderId - Szczegóły zamówienia
+GET {{baseUrl}}/orders/1
+Authorization: Bearer {{authToken}}
+
+### GET /orders/:orderId/invoice - Faktura (HTML)
+GET {{baseUrl}}/orders/1/invoice
+Authorization: Bearer {{authToken}}
+

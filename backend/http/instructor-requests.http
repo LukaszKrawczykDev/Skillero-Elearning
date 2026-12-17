@@ -1,0 +1,33 @@
+### Instructor Request Routes - Testy endpointów
+
+@baseUrl = http://localhost:4000
+@authToken = {{token}}
+
+### ============================================
+### WNIOSKI O STATUS INSTRUKTORA
+### ============================================
+
+### POST /instructor-requests - Złóż wniosek o status instruktora
+POST {{baseUrl}}/instructor-requests
+Authorization: Bearer {{authToken}}
+Content-Type: application/json
+
+{
+  "motivationText": "Chciałbym zostać instruktorem, ponieważ mam 5 lat doświadczenia w programowaniu JavaScript i React. Prowadziłem już kilka kursów online i chciałbym dzielić się wiedzą na tej platformie."
+}
+
+### POST /instructor-requests - Złóż wniosek bez tekstu motywacyjnego
+POST {{baseUrl}}/instructor-requests
+Authorization: Bearer {{authToken}}
+Content-Type: application/json
+
+{}
+
+### GET /instructor-requests/me - Status mojego wniosku
+GET {{baseUrl}}/instructor-requests/me
+Authorization: Bearer {{authToken}}
+
+### GET /instructor-requests/me/history - Historia wniosków
+GET {{baseUrl}}/instructor-requests/me/history
+Authorization: Bearer {{authToken}}
+

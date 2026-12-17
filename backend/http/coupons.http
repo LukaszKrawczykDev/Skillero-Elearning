@@ -1,0 +1,51 @@
+### Coupon Routes - Testy endpointów
+
+@baseUrl = http://localhost:4000
+
+### ============================================
+### WALIDACJA KODU RABATOWEGO (publiczne)
+### ============================================
+
+### POST /coupons/validate - Walidacja kodu rabatowego
+POST {{baseUrl}}/coupons/validate
+Content-Type: application/json
+
+{
+  "code": "REACT2024",
+  "courseIds": [1]
+}
+
+### POST /coupons/validate - Walidacja dla wielu kursów
+POST {{baseUrl}}/coupons/validate
+Content-Type: application/json
+
+{
+  "code": "NODE50",
+  "courseIds": [1, 2, 3]
+}
+
+### POST /coupons/validate - Nieprawidłowy kod
+POST {{baseUrl}}/coupons/validate
+Content-Type: application/json
+
+{
+  "code": "INVALID_CODE",
+  "courseIds": [1]
+}
+
+### POST /coupons/validate - Brak kodu
+POST {{baseUrl}}/coupons/validate
+Content-Type: application/json
+
+{
+  "courseIds": [1]
+}
+
+### POST /coupons/validate - Brak kursów
+POST {{baseUrl}}/coupons/validate
+Content-Type: application/json
+
+{
+  "code": "REACT2024"
+}
+

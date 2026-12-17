@@ -1,0 +1,16 @@
+### Kategorie - Testy endpointów
+
+@baseUrl = http://localhost:4000
+
+### GET /categories - Lista wszystkich kategorii
+GET {{baseUrl}}/categories
+Content-Type: application/json
+
+### GET /categories/:categoryId/subcategories - Podkategorie dla kategorii
+GET {{baseUrl}}/categories/1/subcategories
+Content-Type: application/json
+
+### GET /categories/:categoryId/subcategories - Podkategorie dla kategorii (nieistniejąca)
+GET {{baseUrl}}/categories/999/subcategories
+Content-Type: application/json
+

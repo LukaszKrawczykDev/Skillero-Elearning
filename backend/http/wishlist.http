@@ -1,0 +1,29 @@
+### Wishlist Routes - Testy endpointów
+
+@baseUrl = http://localhost:4000
+@authToken = {{token}}
+
+### ============================================
+### WISHLIST
+### ============================================
+
+### GET /wishlist - Lista kursów w wishlist
+GET {{baseUrl}}/wishlist
+Authorization: Bearer {{authToken}}
+
+### GET /wishlist/check/:courseId - Sprawdź czy kurs jest w wishlist
+GET {{baseUrl}}/wishlist/check/1
+Authorization: Bearer {{authToken}}
+
+### POST /wishlist/:courseId - Dodaj kurs do wishlist
+POST {{baseUrl}}/wishlist/1
+Authorization: Bearer {{authToken}}
+
+### POST /wishlist/:courseId - Dodaj kolejny kurs do wishlist
+POST {{baseUrl}}/wishlist/2
+Authorization: Bearer {{authToken}}
+
+### DELETE /wishlist/:courseId - Usuń kurs z wishlist
+DELETE {{baseUrl}}/wishlist/1
+Authorization: Bearer {{authToken}}
+

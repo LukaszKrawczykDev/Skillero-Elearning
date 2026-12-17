@@ -1,0 +1,78 @@
+### Review Routes - Testy endpointów
+
+@baseUrl = http://localhost:4000
+@authToken = {{token}}
+
+### ============================================
+### RECENZJE KURSÓW (publiczne)
+### ============================================
+
+### GET /reviews/course/:courseId - Lista recenzji kursu (bez logowania)
+GET {{baseUrl}}/reviews/course/1
+
+### GET /reviews/course/:courseId - Z filtrowaniem po ocenie
+GET {{baseUrl}}/reviews/course/1?rating=5
+
+### GET /reviews/course/:courseId - Z paginacją
+GET {{baseUrl}}/reviews/course/1?page=1&limit=5
+
+### GET /reviews/course/:courseId - Sortowanie
+GET {{baseUrl}}/reviews/course/1?sort=newest
+
+### ============================================
+### RECENZJE (wymagają autoryzacji)
+### ============================================
+
+### POST /reviews/course/:courseId - Dodaj recenzję
+POST {{baseUrl}}/reviews/course/1
+Authorization: Bearer {{authToken}}
+Content-Type: application/json
+
+{
+  "rating": 5,
+  "comment": "Świetny kurs! Bardzo polecam."
+}
+
+### POST /reviews/course/:courseId - Dodaj recenzję bez komentarza
+POST {{baseUrl}}/reviews/course/2
+Authorization: Bearer {{authToken}}
+Content-Type: application/json
+
+{
+  "rating": 4
+}
+
+### PUT /reviews/course/:courseId - Edytuj własną recenzję
+PUT {{baseUrl}}/reviews/course/1
+Authorization: Bearer {{authToken}}
+Content-Type: application/json
+
+{
+  "rating": 4,
+  "comment": "Zaktualizowany komentarz - kurs jest dobry, ale niektóre tematy mogłyby być bardziej szczegółowe."
+}
+
+### DELETE /reviews/course/:courseId - Usuń własną recenzję
+DELETE {{baseUrl}}/reviews/course/1
+Authorization: Bearer {{authToken}}
+
+### POST /reviews/:reviewId/flag - Zgłoś recenzję do moderacji
+POST {{baseUrl}}/reviews/1/flag
+Authorization: Bearer {{authToken}}
+
+### ============================================
+### MOJE RECENZJE
+### ============================================
+
+### GET /reviews/me - Lista moich recenzji
+GET {{baseUrl}}/reviews/me
+Authorization: Bearer {{authToken}}
+
+### GET /reviews/me - Z paginacją
+GET {{baseUrl}}/reviews/me?page=1&limit=5
+Authorization: Bearer {{authToken}}
+
+### GET /reviews/me/:reviewId - Szczegóły mojej recenzji
+GET {{baseUrl}}/reviews/me/1
+Authorization: Bearer {{authToken}}
+
